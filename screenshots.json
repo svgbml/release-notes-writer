@@ -1,0 +1,8 @@
+{
+  "build": "node build.js",
+  "page": "dist/Release-Notes-Writer.html",
+  "dark": true,
+  "shots": [
+    { "name": "overview", "alt": "Versienotities met het voorbeeld: links de commits, rechts de notities", "steps": [{ "click": "#example" }] }
+  ]
+}

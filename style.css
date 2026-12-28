@@ -1,0 +1,79 @@
+/* A proofreader's desk: the commits as typed copy, corrections in red pencil, the clean proof beside them. */
+:root { color-scheme:light dark;
+  --desk:light-dark(#e6e9ee,#15181e); --sheet:light-dark(#fff,#1e222a); --ink:light-dark(#1a1f2b,#e8eaf0); --dim:light-dark(#566072,#a4adbd); --rule:light-dark(#c6ccd6,#3a414d);
+  --pencil:light-dark(#b81d2c,#ff8b8b); --pencil-ink:light-dark(#fff,#2b0a0d); --pencil-2:light-dark(#8f1320,#ffb0b0);
+  --new:light-dark(#0f6b3f,#7fd8a8); --change:light-dark(#2f55a4,#9dbcff); --fix:light-dark(#86500a,#f0bd6c);
+  --copy:ui-monospace,"Cascadia Mono",Consolas,"Roboto Mono",Menlo,monospace; --head:"Rockwell","Rockwell Nova","Roboto Slab","Bitstream Charter",Cambria,serif }
+:root[data-theme=light] { color-scheme:light }
+:root[data-theme=dark] { color-scheme:dark }
+* { box-sizing:border-box }
+body { margin:0; min-height:100dvh; color:var(--ink); background:var(--desk); font:16px/1.5 "Segoe UI",system-ui,sans-serif }
+[hidden] { display:none !important }
+h1, h2, h3 { font-family:var(--head); font-weight:600; margin:0; line-height:1.15 }
+h1 { font-size:1.4rem }
+h2 { font-size:1.3rem }
+h3 { font-size:1.05rem; margin:1rem 0 .3rem }
+p { margin:0; max-width:68ch; overflow-wrap:anywhere }
+a { color:var(--change) }
+button, select, input[type=text], textarea { font:inherit; min-height:44px; padding:.4rem .8rem; border:1px solid var(--rule); border-radius:3px; background:var(--sheet); color:var(--ink) }
+button, select, summary { cursor:pointer }
+button:hover:enabled { border-color:var(--ink) }
+button:disabled { color:var(--dim); border-style:dashed; cursor:not-allowed }
+.act { background:var(--pencil); border-color:var(--pencil); color:var(--pencil-ink) }
+.act:hover:enabled { background:var(--pencil-2); border-color:var(--pencil-2) }
+.act:disabled { background:transparent }
+:focus-visible { outline:3px solid var(--change); outline-offset:2px }
+input[type=checkbox] { width:1.25rem; height:1.25rem; margin:.15rem 0 0; accent-color:var(--pencil) }
+.row, .tools, .check { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center }
+.check { min-height:44px }
+.check input { margin:0 }
+.dim, .about { color:var(--dim); font-size:.9rem }
+.warn { color:var(--pencil); font-size:.95rem }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+
+header { display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; align-items:center; padding:.8rem clamp(1rem,3vw,2rem); background:var(--sheet); border-bottom:1px solid var(--rule) }
+#ask { display:flex; flex:1 1 24rem; gap:.5rem; align-items:center; max-width:42rem }
+#ask input { flex:1; min-width:0; font-family:var(--copy); font-size:.95rem }
+#status { padding:.5rem clamp(1rem,3vw,2rem) 0; min-height:2rem; max-width:none; font-size:.95rem }
+#update { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; padding:.6rem clamp(1rem,3vw,2rem); background:var(--sheet); border-bottom:2px solid var(--pencil) }
+#update p { flex:1 1 18rem }
+main { padding:.75rem clamp(1rem,3vw,2rem) 2rem }
+#start { display:grid; gap:1.25rem; justify-items:start; padding:clamp(1.5rem,8vh,6rem) 0 }
+#start h2 { font-size:clamp(1.9rem,4.5vw,3.2rem); max-width:16ch }
+#start p { font-size:1.1rem }
+
+#work { display:grid; gap:1.5rem; align-items:start }
+#list { display:grid; gap:.75rem; min-width:0 }
+.range { display:flex; flex-wrap:wrap; gap:.75rem }
+.range label, #versionBox { display:grid; gap:.2rem; font-size:.9rem }
+.range label { flex:1 1 10rem }
+ul { list-style:none; margin:0; padding:0 }
+#used, #leftOut { border-top:1px solid var(--rule) }
+#list li { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.75rem; padding:.7rem 0; border-bottom:1px solid var(--rule) }
+.subject { font:.88rem/1.45 var(--copy) }
+.out .subject { color:var(--dim); text-decoration:line-through; text-decoration-color:var(--pencil); text-decoration-thickness:1.5px }
+.line { display:grid; grid-template-columns:8.2rem minmax(0,1fr); gap:.5rem; margin-top:.4rem; align-items:start }
+.line select { font-weight:600; padding-inline:.5rem }
+.line textarea { field-sizing:content; resize:vertical; width:100% }
+.new { color:var(--new) } .change { color:var(--change) } .fix { color:var(--fix) } .breaking { color:var(--pencil) }
+.line option { color:var(--ink) }
+summary { min-height:44px; display:list-item; padding:.6rem 0; font-weight:600 }
+#leftOut { margin-top:.5rem }
+
+#proof { display:grid; gap:.8rem; background:var(--sheet); padding:1.25rem; border-radius:2px; box-shadow:0 1px 2px rgb(0 0 0/.18),0 8px 24px rgb(0 0 0/.08); min-width:0 }
+.head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem }
+#out { margin:0; padding:1rem 0; border-block:1px solid var(--rule); font:1.02rem/1.6 "Segoe UI",system-ui,sans-serif; white-space:pre-wrap; overflow-wrap:anywhere }
+#versionBox input { max-width:12rem; font-family:var(--copy) }
+
+dialog { border:0; border-radius:3px; padding:1.5rem; max-width:min(44rem,92vw); color:var(--ink); background:var(--sheet) }
+dialog::backdrop { background:rgb(15 18 24/.65) }
+dialog ul { list-style:disc; padding-left:1.2rem }
+dialog form { margin-top:1rem }
+
+@media (min-width:900px) {
+  #work { grid-template-columns:minmax(0,1.25fr) minmax(20rem,1fr) }
+  #proof { position:sticky; top:1rem; max-height:calc(100dvh - 2rem); overflow:auto }
+}
+@media (max-width:899px) { #proof { order:-1 } }
+@media (max-width:560px) { #ask { flex-wrap:wrap } #ask label { width:100% } .line { grid-template-columns:minmax(0,1fr) } .line select { justify-self:start } }
+::placeholder { color:var(--dim); opacity:1 }

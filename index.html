@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP -->
+<title>Versienotities</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 data-t="app"></h1>
+  <form id="ask">
+    <label for="repo" data-t="repo"></label>
+    <input type="text" id="repo" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    <button class="act" id="load" data-t="load"></button>
+  </form>
+  <div class="tools">
+    <button type="button" id="clear" data-t="clear"></button>
+    <button type="button" id="help" data-t="help"></button>
+    <button type="button" id="lang"></button>
+  </div>
+</header>
+<div id="update" role="status" hidden>
+  <p id="updateText"></p>
+  <button type="button" id="updateInstall" class="act" data-t="updateInstall"></button>
+  <button type="button" id="updateLater" data-t="updateLater"></button>
+</div>
+<p id="status" role="status"></p>
+<main>
+  <section id="start">
+    <h2 data-t="startTitle"></h2>
+    <p data-t="startText"></p>
+    <button type="button" id="example" data-t="example"></button>
+  </section>
+  <div id="work" hidden>
+    <section id="list" aria-labelledby="listTitle">
+      <h2 id="listTitle" data-t="commits"></h2>
+      <div class="range">
+        <label><span data-t="since"></span><select id="since"></select></label>
+        <label><span data-t="upTo"></span><select id="upTo"></select></label>
+      </div>
+      <p id="count" class="dim"></p>
+      <p id="notice" class="warn"></p>
+      <ul id="used"></ul>
+      <details id="leftBox"><summary id="leftCount"></summary><p class="dim" data-t="leftNote"></p><ul id="leftOut"></ul></details>
+    </section>
+    <section id="proof" aria-labelledby="proofTitle">
+      <div class="head"><h2 id="proofTitle" data-t="notes"></h2>
+        <label><span class="sr" data-t="notesLang"></span><select id="notesLang"><option value="nl" lang="nl">Nederlands</option><option value="en" lang="en">English</option></select></label></div>
+      <pre id="out" tabindex="0"></pre>
+      <p id="foreign" class="warn" role="status"></p>
+      <label id="versionBox"><span data-t="newVersion"></span><input type="text" id="version" autocomplete="off" spellcheck="false"></label>
+      <div class="row"><button type="button" id="copy" class="act" data-t="copy"></button><button type="button" id="open"></button></div>
+      <p id="openNote" class="dim"></p>
+    </section>
+  </div>
+</main>
+<!-- kit.js looks for these two; this tool opens no files -->
+<input type="file" id="files" hidden><div id="hint" hidden></div>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle" data-t="help"></h2>
+  <p data-t="tagline"></p>
+  <h3 data-t="limitsTitle"></h3><ul id="limits"></ul>
+  <h3 data-t="networkTitle"></h3><p id="network"></p>
+  <label class="check"><span data-t="theme"></span><select id="theme"></select></label>
+  <div id="updates">
+    <h3 data-t="updateTitle"></h3>
+    <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
+    <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a></div>
+    <p id="updateState" role="status"></p>
+  </div>
+  <form method="dialog"><button class="act" data-t="close"></button></form>
+</dialog>
+<script src="tool.js"></script>
+<script src="kit-text.js"></script>
+<script src="kit.js"></script>
+<script src="notes.js"></script>
+<script src="example.js"></script>
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

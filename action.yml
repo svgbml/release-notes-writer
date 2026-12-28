@@ -1,0 +1,26 @@
+name: Release notes from commits
+description: Writes short, readable release notes from the commits since the previous version
+branding:
+  icon: edit-3
+  color: red
+inputs:
+  version:
+    description: The version you are about to release, such as v1.2.0. Default is everything after the newest version tag.
+    default: ''
+  language:
+    description: nl or en
+    default: nl
+  max:
+    description: Most lines before the rest is only counted
+    default: '8'
+  folder:
+    description: Folder of the checked out repository
+    default: .
+outputs:
+  file:
+    description: File with the notes, for gh release create --notes-file
+  previous:
+    description: The version the notes count from; empty for a first version
+runs:
+  using: node24
+  main: action.js
