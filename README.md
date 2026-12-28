@@ -4,6 +4,10 @@ Schrijft een kort, leesbaar bericht bij een nieuwe versie, op basis van de commi
 
 *English: writes short release notes from the commits since the previous version, as a page, a command and a GitHub Action. The page has an English button; the command and the Action write English with `en`.*
 
+<!-- screenshots:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png"><img src="docs/screenshots/overview.png" alt="Versienotities met het voorbeeld: links de commits, rechts de notities" width="1200"></picture>
+<!-- screenshots:end -->
+
 ## Zelf bepalen wat er staat
 
 De tool vat niets samen en vertaalt niets. Zonder hulp gebruikt hij de eerste regel van elke commit. Wil je een andere zin, zet die dan in de tekst van de commit of pull request:
