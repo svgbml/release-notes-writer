@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://raw.githubusercontent.com/svgbml/release-notes-writer/program/ https://api.github.com/; form-action 'none'; base-uri 'none'">
+<title>Versienotities</title>
+<link rel="icon" href="data:,">
+<style>
+/* A proofreader's desk: the commits as typed copy, corrections in red pencil, the clean proof beside them. */
+:root { color-scheme:light dark;
+  --desk:light-dark(#e6e9ee,#15181e); --sheet:light-dark(#fff,#1e222a); --ink:light-dark(#1a1f2b,#e8eaf0); --dim:light-dark(#566072,#a4adbd); --rule:light-dark(#c6ccd6,#3a414d);
+  --pencil:light-dark(#b81d2c,#ff8b8b); --pencil-ink:light-dark(#fff,#2b0a0d); --pencil-2:light-dark(#8f1320,#ffb0b0);
+  --new:light-dark(#0f6b3f,#7fd8a8); --change:light-dark(#2f55a4,#9dbcff); --fix:light-dark(#86500a,#f0bd6c);
+  --copy:ui-monospace,"Cascadia Mono",Consolas,"Roboto Mono",Menlo,monospace; --head:"Rockwell","Rockwell Nova","Roboto Slab","Bitstream Charter",Cambria,serif }
+:root[data-theme=light] { color-scheme:light }
+:root[data-theme=dark] { color-scheme:dark }
+* { box-sizing:border-box }
+body { margin:0; min-height:100dvh; color:var(--ink); background:var(--desk); font:16px/1.5 "Segoe UI",system-ui,sans-serif }
+[hidden] { display:none !important }
+h1, h2, h3 { font-family:var(--head); font-weight:600; margin:0; line-height:1.15 }
+h1 { font-size:1.4rem }
+h2 { font-size:1.3rem }
+h3 { font-size:1.05rem; margin:1rem 0 .3rem }
+p { margin:0; max-width:68ch; overflow-wrap:anywhere }
+a { color:var(--change) }
+button, select, input[type=text], textarea { font:inherit; min-height:44px; padding:.4rem .8rem; border:1px solid var(--rule); border-radius:3px; background:var(--sheet); color:var(--ink) }
+button, select, summary { cursor:pointer }
+button:hover:enabled { border-color:var(--ink) }
+button:disabled { color:var(--dim); border-style:dashed; cursor:not-allowed }
+.act { background:var(--pencil); border-color:var(--pencil); color:var(--pencil-ink) }
+.act:hover:enabled { background:var(--pencil-2); border-color:var(--pencil-2) }
+.act:disabled { background:transparent }
+:focus-visible { outline:3px solid var(--change); outline-offset:2px }
+input[type=checkbox] { width:1.25rem; height:1.25rem; margin:.15rem 0 0; accent-color:var(--pencil) }
+.row, .tools, .check { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center }
+.check { min-height:44px }
+.check input { margin:0 }
+.dim, .about { color:var(--dim); font-size:.9rem }
+.warn { color:var(--pencil); font-size:.95rem }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+
+header { display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; align-items:center; padding:.8rem clamp(1rem,3vw,2rem); background:var(--sheet); border-bottom:1px solid var(--rule) }
+#ask { display:flex; flex:1 1 24rem; gap:.5rem; align-items:center; max-width:42rem }
+#ask input { flex:1; min-width:0; font-family:var(--copy); font-size:.95rem }
+#status { padding:.5rem clamp(1rem,3vw,2rem) 0; min-height:2rem; max-width:none; font-size:.95rem }
+#update { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; padding:.6rem clamp(1rem,3vw,2rem); background:var(--sheet); border-bottom:2px solid var(--pencil) }
+#update p { flex:1 1 18rem }
+main { padding:.75rem clamp(1rem,3vw,2rem) 2rem }
+#start { display:grid; gap:1.25rem; justify-items:start; padding:clamp(1.5rem,8vh,6rem) 0 }
+#start h2 { font-size:clamp(1.9rem,4.5vw,3.2rem); max-width:16ch }
+#start p { font-size:1.1rem }
+
+#work { display:grid; gap:1.5rem; align-items:start }
+#list { display:grid; gap:.75rem; min-width:0 }
+.range { display:flex; flex-wrap:wrap; gap:.75rem }
+.range label, #versionBox { display:grid; gap:.2rem; font-size:.9rem }
+.range label { flex:1 1 10rem }
+ul { list-style:none; margin:0; padding:0 }
+#used, #leftOut { border-top:1px solid var(--rule) }
+#list li { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.75rem; padding:.7rem 0; border-bottom:1px solid var(--rule) }
+.subject { font:.88rem/1.45 var(--copy) }
+.out .subject { color:var(--dim); text-decoration:line-through; text-decoration-color:var(--pencil); text-decoration-thickness:1.5px }
+.line { display:grid; grid-template-columns:8.2rem minmax(0,1fr); gap:.5rem; margin-top:.4rem; align-items:start }
+.line select { font-weight:600; padding-inline:.5rem }
+.line textarea { field-sizing:content; resize:vertical; width:100% }
+.new { color:var(--new) } .change { color:var(--change) } .fix { color:var(--fix) } .breaking { color:var(--pencil) }
+.line option { color:var(--ink) }
+summary { min-height:44px; display:list-item; padding:.6rem 0; font-weight:600 }
+#leftOut { margin-top:.5rem }
+
+#proof { display:grid; gap:.8rem; background:var(--sheet); padding:1.25rem; border-radius:2px; box-shadow:0 1px 2px rgb(0 0 0/.18),0 8px 24px rgb(0 0 0/.08); min-width:0 }
+.head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem }
+#out { margin:0; padding:1rem 0; border-block:1px solid var(--rule); font:1.02rem/1.6 "Segoe UI",system-ui,sans-serif; white-space:pre-wrap; overflow-wrap:anywhere }
+#versionBox input { max-width:12rem; font-family:var(--copy) }
+
+dialog { border:0; border-radius:3px; padding:1.5rem; max-width:min(44rem,92vw); color:var(--ink); background:var(--sheet) }
+dialog::backdrop { background:rgb(15 18 24/.65) }
+dialog ul { list-style:disc; padding-left:1.2rem }
+dialog form { margin-top:1rem }
+
+@media (min-width:900px) {
+  #work { grid-template-columns:minmax(0,1.25fr) minmax(20rem,1fr) }
+  #proof { position:sticky; top:1rem; max-height:calc(100dvh - 2rem); overflow:auto }
+}
+@media (max-width:899px) { #proof { order:-1 } }
+@media (max-width:560px) { #ask { flex-wrap:wrap } #ask label { width:100% } .line { grid-template-columns:minmax(0,1fr) } .line select { justify-self:start } }
+::placeholder { color:var(--dim); opacity:1 }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="app"></h1>
+  <form id="ask">
+    <label for="repo" data-t="repo"></label>
+    <input type="text" id="repo" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    <button class="act" id="load" data-t="load"></button>
+  </form>
+  <div class="tools">
+    <button type="button" id="clear" data-t="clear"></button>
+    <button type="button" id="help" data-t="help"></button>
+    <button type="button" id="lang"></button>
+  </div>
+</header>
+<div id="update" role="status" hidden>
+  <p id="updateText"></p>
+  <button type="button" id="updateInstall" class="act" data-t="updateInstall"></button>
+  <button type="button" id="updateLater" data-t="updateLater"></button>
+</div>
+<p id="status" role="status"></p>
+<main>
+  <section id="start">
+    <h2 data-t="startTitle"></h2>
+    <p data-t="startText"></p>
+    <button type="button" id="example" data-t="example"></button>
+  </section>
+  <div id="work" hidden>
+    <section id="list" aria-labelledby="listTitle">
+      <h2 id="listTitle" data-t="commits"></h2>
+      <div class="range">
+        <label><span data-t="since"></span><select id="since"></select></label>
+        <label><span data-t="upTo"></span><select id="upTo"></select></label>
+      </div>
+      <p id="count" class="dim"></p>
+      <p id="notice" class="warn"></p>
+      <ul id="used"></ul>
+      <details id="leftBox"><summary id="leftCount"></summary><p class="dim" data-t="leftNote"></p><ul id="leftOut"></ul></details>
+    </section>
+    <section id="proof" aria-labelledby="proofTitle">
+      <div class="head"><h2 id="proofTitle" data-t="notes"></h2>
+        <label><span class="sr" data-t="notesLang"></span><select id="notesLang"><option value="nl" lang="nl">Nederlands</option><option value="en" lang="en">English</option></select></label></div>
+      <pre id="out" tabindex="0"></pre>
+      <p id="foreign" class="warn" role="status"></p>
+      <label id="versionBox"><span data-t="newVersion"></span><input type="text" id="version" autocomplete="off" spellcheck="false"></label>
+      <div class="row"><button type="button" id="copy" class="act" data-t="copy"></button><button type="button" id="open"></button></div>
+      <p id="openNote" class="dim"></p>
+    </section>
+  </div>
+</main>
+<!-- kit.js looks for these two; this tool opens no files -->
+<input type="file" id="files" hidden><div id="hint" hidden></div>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle" data-t="help"></h2>
+  <p data-t="tagline"></p>
+  <h3 data-t="limitsTitle"></h3><ul id="limits"></ul>
+  <h3 data-t="networkTitle"></h3><p id="network"></p>
+  <label class="check"><span data-t="theme"></span><select id="theme"></select></label>
+  <div id="updates">
+    <h3 data-t="updateTitle"></h3>
+    <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
+    <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a></div>
+    <p id="updateState" role="status"></p>
+  </div>
+  <form method="dialog"><button class="act" data-t="close"></button></form>
+</dialog>
+<script>
+'use strict';
+// Everything that differs per tool and is needed in more than one place.
+const TOOL = {
+  id: 'release-notes-writer',          // name of the repository; also the prefix for everything stored in the browser
+  version: '1.1.0',      // the release gets the same number, with a v in front
+  file: 'Release-Notes-Writer.html',      // the finished program in dist/
+  connect: ["https://api.github.com/"],  // addresses the tool gets data from; if empty, the browser blocks all internet once a file is open
+};
+if (typeof module !== 'undefined') module.exports = TOOL;
+</script>
+<script>
+'use strict';
+// Texts of the shared parts. The texts of the tool itself are in text.js; a text there with the same name wins.
+globalThis.KIT_TEXT = {
+  nl: {
+    other: 'English', help: 'Uitleg', close: 'Sluiten', clear: 'Leegmaken', release: 'Laat los om te openen', limitsTitle: 'Waar je op moet letten',
+    theme: 'Weergave', theme_system: 'Zoals het apparaat', theme_light: 'Licht', theme_dark: 'Donker',
+    networkTitle: 'Internet', networkSealed: 'Je bestanden blijven op je eigen computer. Zodra je een bestand opent, blokkeert de browser elke verbinding, tot je op Leegmaken klikt.',
+    networkOther: 'Het programma haalt gegevens op bij: {hosts}.', networkUpdates: 'Het gedownloade programma kijkt hoogstens één keer per dag bij GitHub of er een nieuwe versie is.', versionNow: 'Dit is versie {v}.',
+    feedbackTitle: 'Feedback', feedbackOpen: 'Feedback geven op GitHub', feedbackText: 'Opent een bericht op GitHub met alleen de naam en versie van dit programma, je browser en de taal al ingevuld. Je leest het na en verstuurt het zelf. Daarvoor heb je een GitHub-account nodig, en iedereen kan het bericht lezen.',
+    feedbackWhat: '**Wat gaat er mis, of wat mis je?**', feedbackBefore: '**Wat deed je vlak daarvoor?**', feedbackPublic: '_Iedereen kan dit lezen. Zet er geen zaakgegevens, namen of eigen bestanden in._',
+    feedbackLang: 'Nederlands', feedbackFile: 'geopend als bestand', feedbackWeb: 'geopend op een website',
+    progressOpen: 'Naar mijn voortgang', progressText: 'zet deze totalen op één pagina met die van de andere oefentools. Ze blijven in je browser.',
+    updateNew: 'Versie {v} staat klaar; je gebruikt {now}. Klik op Bijwerken en kies dit programmabestand om het te vervangen.',
+    updateInstall: 'Bijwerken', updateLater: 'Later', updateTitle: 'Updates', updateCheck: 'Zoek nu', updateAuto: 'Elke dag automatisch naar updates zoeken', updatePage: 'Alle versies op GitHub',
+    updateBusy: 'Bezig met zoeken.', updateNone: 'Je hebt de nieuwste versie.', updateFail: 'Zoeken lukte niet. Controleer je internetverbinding of probeer het later opnieuw.',
+    updateSealed: 'Er is een bestand open, dus internet is geblokkeerd. Klik eerst op Leegmaken.',
+    updateSaved: 'Versie {v} staat bij je downloads. Open dat bestand; het oude kun je weggooien.', updateWriteFail: 'Vervangen lukte niet. Download versie {v} via Uitleg, Alle versies op GitHub.',
+    updateDone: 'Bijgewerkt naar versie {v}.', updateElsewhere: 'Versie {v} is opgeslagen, maar dit is nog het oude bestand. Open het nieuwe.',
+  },
+  en: {
+    other: 'Nederlands', help: 'Help', close: 'Close', clear: 'Clear', release: 'Release to open', limitsTitle: 'Keep in mind',
+    theme: 'Appearance', theme_system: 'Same as device', theme_light: 'Light', theme_dark: 'Dark',
+    networkTitle: 'Internet', networkSealed: 'Your files stay on your own computer. As soon as you open a file, the browser blocks every connection, until you click Clear.',
+    networkOther: 'The program gets data from: {hosts}.', networkUpdates: 'The downloaded program asks GitHub at most once a day whether there is a new version.', versionNow: 'This is version {v}.',
+    feedbackTitle: 'Feedback', feedbackOpen: 'Give feedback on GitHub', feedbackText: 'Opens a message on GitHub with only the name and version of this program, your browser and the language filled in. You read it and send it yourself. You need a GitHub account for that, and everyone can read the message.',
+    feedbackWhat: '**What goes wrong, or what is missing?**', feedbackBefore: '**What did you do just before that?**', feedbackPublic: '_Everyone can read this. Do not include case data, names or your own files._',
+    feedbackLang: 'English', feedbackFile: 'opened as a file', feedbackWeb: 'opened on a website',
+    progressOpen: 'To my progress', progressText: 'puts these totals on one page with those of the other practice tools. They stay in your browser.',
+    updateNew: 'Version {v} is ready; you are using {now}. Click Update and choose this program file to replace it.',
+    updateInstall: 'Update', updateLater: 'Later', updateTitle: 'Updates', updateCheck: 'Check now', updateAuto: 'Check for updates automatically every day', updatePage: 'All versions on GitHub',
+    updateBusy: 'Checking.', updateNone: 'You have the latest version.', updateFail: 'Checking failed. Check your internet connection or try again later.',
+    updateSealed: 'A file is open, so internet is blocked. Click Clear first.',
+    updateSaved: 'Version {v} is in your downloads. Open that file; you can delete the old one.', updateWriteFail: 'Replacing failed. Download version {v} through Help, All versions on GitHub.',
+    updateDone: 'Updated to version {v}.', updateElsewhere: 'Version {v} is saved, but this is still the old file. Open the new one.',
+  },
+};
+</script>
+<script>
+'use strict';
+// Shared by all tools made from the starter kit: files, tables, language, theme, storage and updates.
+// Keep changes for one tool in app.js, so that this file stays the same everywhere.
+
+// ---------- without a screen (also used by test.js) ----------
+const Kit = {
+  // Reads comma, semicolon or tab separated text, with quotes, into rows of cells.
+  parseCsv(text) {
+    text = text.replace(/^\uFEFF/, '');
+    const first = text.split(/\r?\n/, 1)[0].replace(/"[^"]*"/g, '');
+    const sep = [';', '\t', ','].map((s) => [first.split(s).length, s]).sort((a, b) => b[0] - a[0])[0][1];
+    const rows = [];
+    let row = [], cell = '', quoted = false;
+    const endRow = () => { row.push(cell); if (row.length > 1 || row[0].trim()) rows.push(row); row = []; cell = ''; };
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c !== '"') cell += c;
+        else if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+      } else if (c === '"' && cell === '') quoted = true;
+      else if (c === sep) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; endRow(); }
+      else cell += c;
+    }
+    if (cell || row.length) endRow();
+    return rows;
+  },
+  // Dutch Excel expects a semicolon and a decimal comma. Text that Excel would run as a formula gets an apostrophe.
+  toCsv(rows, lang) {
+    const nl = lang === 'nl', sep = nl ? ';' : ',';
+    const cell = (v) => {
+      if (typeof v === 'number') return nl ? String(v).replace('.', ',') : String(v);
+      let s = String(v ?? '');
+      if (/^[=+\-@\t\r]/.test(s) && Kit.number(s) === null) s = `'${s}`;
+      return /[";,\t\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+    };
+    return '\uFEFF' + rows.map((r) => r.map(cell).join(sep)).join('\r\n') + '\r\n';
+  },
+  // '1.234,5', '1,234.5', '12,4' and '1e-3' become numbers; anything else becomes null.
+  // One separator is read as the decimal sign, so '1.234' is 1.234.
+  number(s) {
+    s = String(s).trim().replace(/[\s\u00a0\u202f]/g, '');
+    if (/^[+-]?\d{1,3}(\.\d{3})+,\d+$/.test(s) || /^[+-]?\d{1,3}(\.\d{3}){2,}$/.test(s)) s = s.replaceAll('.', '').replace(',', '.');
+    else if (/^[+-]?\d{1,3}(,\d{3})+\.\d+$/.test(s) || /^[+-]?\d{1,3}(,\d{3}){2,}$/.test(s)) s = s.replaceAll(',', '');
+    else s = s.replace(',', '.');
+    return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : null;
+  },
+  isNewer(a, b) { // is version a newer than version b?
+    const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+    const i = x.findIndex((n, k) => n !== y[k]);
+    return i >= 0 && x[i] > y[i];
+  },
+};
+globalThis.Kit = Kit;
+
+if (typeof document !== 'undefined') {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+  // ---------- storage ----------
+  // All tools on svgbml.github.io share one storage, so every key starts with the name of the tool.
+  const recall = (key, fallback = null) => { try { return JSON.parse(localStorage.getItem(`${TOOL.id}:${key}`)) ?? fallback; } catch { return fallback; } };
+  const remember = (key, value) => { try { localStorage.setItem(`${TOOL.id}:${key}`, JSON.stringify(value)); return true; } catch { return false; } };
+
+  // ---------- language and theme ----------
+  let lang = recall('lang') || (navigator.language.startsWith('nl') ? 'nl' : 'en');
+  const all = (key) => TEXT[lang][key] ?? KIT_TEXT[lang][key];
+  const t = (key, vars = {}) => all(key).replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+  const num = (n, digits = 2) => (n === null ? '' : n.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB', { maximumFractionDigits: digits }));
+  const themes = ['system', 'light', 'dark'];
+  let theme = recall('theme', 'system');
+  function setTheme() {
+    if (theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
+    $('theme').value = theme;
+  }
+  function renderText() {
+    document.documentElement.lang = lang;
+    document.title = t('app');
+    document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
+    $('lang').textContent = t('other');
+    $('lang').lang = lang === 'nl' ? 'en' : 'nl';
+    $('limits').replaceChildren(...all('limits').map((x) => el('li', {}, x)));
+    $('network').textContent = [TOOL.connect.length ? t('networkOther', { hosts: TOOL.connect.map((u) => new URL(u).host).join(', ') }) : t('networkSealed'), t('networkUpdates'), t('versionNow', { v: TOOL.version })].join(' ');
+    $('theme').replaceChildren(...themes.map((x) => el('option', { value: x }, t('theme_' + x))));
+    setTheme();
+    renderFeedback();
+    renderUpdate();
+    render(); // in app.js
+  }
+
+  // ---------- files ----------
+  function download(name, content, type = 'text/csv') {
+    const a = el('a', { href: URL.createObjectURL(new Blob([content], { type })), download: name });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  // UTF-8, or the older Windows encoding that Excel and many instruments still write.
+  async function readText(file) {
+    const bytes = await file.arrayBuffer();
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return new TextDecoder('windows-1252').decode(bytes); }
+  }
+  // Calls open(files) for the file button and for files dropped anywhere in the window.
+  function onFiles(open) {
+    let depth = 0;
+    const hint = (on) => { $('hint').hidden = !on; };
+    const hasFiles = (e) => e.dataTransfer?.types.includes('Files');
+    $('files').onchange = async (e) => { const list = [...e.target.files]; e.target.value = ''; if (list.length) { seal(); await open(list); } };
+    addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; hint(true); });
+    addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; hint(false); } });
+    addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+    addEventListener('drop', async (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; hint(false); const list = [...e.dataTransfer.files]; if (list.length) { seal(); await open(list); } });
+  }
+
+  // ---------- feedback ----------
+  // Fills in a new issue on GitHub. The person sees it there and sends it. Nothing from the person's files, answers or
+  // screen may go in here: only the name and version of the tool, the browser and the language.
+  function browserName(ua = navigator.userAgent) {
+    const [, name, v] = [['Edge', /Edg\w*\/(\d+)/], ['Opera', /OPR\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+).*Safari/]]
+      .map(([n, re]) => [re.test(ua), n, ua.match(re)?.[1]]).find(([ok]) => ok) ?? [];
+    const on = [['Android', /Android/], ['iPhone/iPad', /iPhone|iPad/], ['Windows', /Windows/], ['macOS', /Macintosh/], ['Linux', /Linux|CrOS/]].find(([, re]) => re.test(ua))?.[0];
+    return [name ? `${name} ${v}` : '?', on].filter(Boolean).join(', ');
+  }
+  function feedbackUrl() {
+    const facts = [`${TOOL.id} ${TOOL.version}`, browserName(), t('feedbackLang'), t(location.protocol === 'file:' ? 'feedbackFile' : 'feedbackWeb')];
+    const body = `${t('feedbackWhat')}\n\n\n\n${t('feedbackBefore')}\n\n\n\n${t('feedbackPublic')}\n\n---\n${facts.join('\n')}\n`;
+    return `https://github.com/svgbml/${TOOL.id}/issues/new?body=${encodeURIComponent(body)}`;
+  }
+  const feedbackBox = el('div', { id: 'feedback' }); // the kit makes this itself, so index.html needs nothing for it
+  function renderFeedback() {
+    feedbackBox.replaceChildren(el('h3', {}, t('feedbackTitle')), el('p', {}, t('feedbackText')),
+      el('p', {}, el('a', { href: feedbackUrl(), target: '_blank', rel: 'noreferrer' }, t('feedbackOpen'))));
+    if (!feedbackBox.isConnected) $('updates').before(feedbackBox);
+  }
+
+  // ---------- progress of practice tools ----------
+  // Puts a link after an element that opens the page with the results of all practice tools.
+  // parts: [[name nl, name en, right, total], ...] in whole numbers, counted since the results were last cleared.
+  // points: the numbers are points instead of questions. Call it each time the results are drawn; without results it hides.
+  // Leave out a total whose parts are in the list too, or answers count twice. The part after # is not sent to a server.
+  const bothNames = (key) => [TEXT.nl[key], TEXT.en[key]];
+  const progressBox = el('p', { id: 'progressLink' });
+  function showProgress(after, parts, points = false) {
+    const p = parts.filter((x) => x[3] > 0);
+    const code = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ v: 1, t: TOOL.id, k: points ? 'p' : 'n', p }))));
+    const href = `https://svgbml.github.io/#voortgang=${code.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+    progressBox.replaceChildren(el('a', { href, target: '_blank', rel: 'noreferrer' }, t('progressOpen')), ` ${t('progressText')}`);
+    progressBox.hidden = !p.length;
+    if (!progressBox.isConnected) after.after(progressBox);
+  }
+
+  // ---------- updates ----------
+  // The release workflow puts the newest program and latest.json on the branch "program".
+  // Only for the downloaded file: a page on the web is always the newest version.
+  const canUpdate = location.protocol === 'file:';
+  const source = `https://raw.githubusercontent.com/svgbml/${TOOL.id}/program/`;
+  const releases = `https://github.com/svgbml/${TOOL.id}/releases/latest`;
+  let updateState = null, newest = null, later = false, sealed = false; // newest: { version, bytes }, downloaded and checked
+  const get = async (name) => {
+    const r = await fetch(source + name, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(r.status);
+    return r;
+  };
+  function renderUpdate() {
+    const vars = { v: newest?.version, now: TOOL.version };
+    $('update').hidden = !newest || later;
+    $('updateText').textContent = newest ? t(updateState === 'updateSaved' || updateState === 'updateWriteFail' ? updateState : 'updateNew', vars) : '';
+    $('updates').hidden = !canUpdate;
+    $('updateAuto').checked = recall('auto', true);
+    $('updateCheck').disabled = sealed || updateState === 'updateBusy';
+    $('updatePage').href = releases;
+    $('updateState').textContent = sealed && !newest ? t('updateSealed') : updateState ? t(updateState, vars) : '';
+  }
+  async function checkUpdate() {
+    updateState = 'updateBusy';
+    renderUpdate();
+    try {
+      const { version, sha256 } = await (await get('latest.json')).json();
+      if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('version');
+      remember('newest', version);
+      if (Kit.isNewer(version, TOOL.version)) {
+        const bytes = await (await get(`v${version}.html`)).arrayBuffer();
+        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
+        if (hash !== sha256) throw new Error('incomplete download');
+        newest = { version, bytes };
+        later = false;
+        updateState = 'updateNew';
+      } else updateState = 'updateNone';
+    } catch { updateState = 'updateFail'; } // offline, no release yet, or an incomplete download
+    remember('checked', Date.now());
+    renderUpdate();
+  }
+  // Chrome and Edge can replace the program itself; other browsers save the new file as a download.
+  async function installUpdate() {
+    const { version, bytes } = newest;
+    if (!globalThis.showSaveFilePicker) {
+      download(TOOL.file, bytes, 'text/html');
+      updateState = 'updateSaved';
+      return renderUpdate();
+    }
+    try {
+      const own = decodeURIComponent(location.pathname.split('/').pop()) || TOOL.file;
+      const handle = await showSaveFilePicker({ id: 'program', startIn: 'downloads', suggestedName: own, types: [{ accept: { 'text/html': ['.html'] } }] });
+      const out = await handle.createWritable();
+      await out.write(bytes);
+      await out.close();
+      remember('installed', version);
+      location.reload(); // the same file, now with the new version in it
+    } catch (e) {
+      if (e.name === 'AbortError') return; // the person closed the window
+      updateState = 'updateWriteFail';
+      renderUpdate();
+    }
+  }
+  // After this the browser refuses every connection until the page is loaded again.
+  // onFiles calls it; call it yourself when private data comes in another way, such as typing or pasting.
+  function seal() {
+    if (sealed || TOOL.connect.length) return;
+    sealed = true;
+    document.head.append(el('meta', { httpEquiv: 'Content-Security-Policy', content: "connect-src 'none'" }));
+    renderUpdate();
+  }
+
+  // ---------- start ----------
+  // app.js calls this once, after it has defined render().
+  function start() {
+    $('lang').onclick = () => { lang = lang === 'nl' ? 'en' : 'nl'; remember('lang', lang); renderText(); };
+    $('theme').onchange = () => { theme = $('theme').value; remember('theme', theme); setTheme(); };
+    $('help').onclick = () => $('about').showModal();
+    $('clear').onclick = () => location.reload(); // empties everything and allows the update check again
+    $('updateCheck').onclick = checkUpdate;
+    $('updateInstall').onclick = installUpdate;
+    $('updateLater').onclick = () => { later = true; renderUpdate(); };
+    $('updateAuto').onchange = () => remember('auto', $('updateAuto').checked);
+    renderText();
+    const installed = recall('installed'); // set just before the restart after an update
+    if (installed) {
+      remember('installed', null);
+      $('status').textContent = installed === TOOL.version ? t('updateDone', { v: installed }) : t('updateElsewhere', { v: installed });
+      if (installed !== TOOL.version) return;
+    }
+    const known = recall('newest') || TOOL.version;
+    if (canUpdate && recall('auto', true) && (Date.now() - recall('checked', 0) > 864e5 || Kit.isNewer(known, TOOL.version))) checkUpdate();
+  }
+  Object.assign(globalThis, { $, el, recall, remember, t, num, download, readText, onFiles, seal, start, showProgress, bothNames });
+  Object.defineProperty(globalThis, 'lang', { get: () => lang });
+}
+</script>
+<script>
+'use strict';
+// Commits in, release notes out. Used by the page, the command and the GitHub Action. No screen, no internet, no git.
+// A commit is { sha, parents: [sha], author, date, message }, newest first.
+(() => {
+  const KINDS = ['breaking', 'new', 'change', 'fix']; // also the order in the notes
+  const WORDS = {
+    nl: { first: 'Eerste versie.', none: 'Kleine verbeteringen achter de schermen.', more: 'En nog {n} andere wijzigingen.', more1: 'En nog 1 andere wijziging.', reverted: 'Teruggedraaid: ' },
+    en: { first: 'First version.', none: 'Small improvements behind the scenes.', more: 'And {n} other changes.', more1: 'And 1 other change.', reverted: 'Undone: ' },
+  };
+  const TYPES = { feat: 'new', feature: 'new', fix: 'fix', perf: 'change', i18n: 'change', a11y: 'change', revert: 'change',
+    docs: 'docs', test: 'build', tests: 'build', build: 'build', ci: 'build', chore: 'build', refactor: 'build', style: 'build', release: 'version' };
+
+  const subjectOf = (message) => message.trimStart().split(/\r?\n/, 1)[0].trim();
+  const bare = (s) => s.replace(/(\s*\(#\d+(, #\d+)*\)|\s*\[(skip ci|ci skip)\])+\s*$/i, '').trim();
+  // Without the marks people put around the actual text: "v1.4.0: ", "S273 (part 1): ", "ABC-12: " in front, "(1.4.0)" behind.
+  const strip = (s) => s.replace(/^(?:v?\d+\.\d+(?:\.\d+)?|[A-Z]{1,6}-?\d+)(?:\s*\([^)]*\))?:\s+(?=\S)/, '').replace(/\s*\(v?\d+\.\d+(\.\d+)?\)$/, '');
+  // Same change, different spelling: used to find repeats and reverted commits.
+  const key = (s) => bare(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+  function kindOf(s) {
+    if (/^(add(s|ed)?|introduces?|new|nieuwe?|voeg)\b/i.test(s) || /\btoegevoegd\b/i.test(s)) return 'new';
+    if (/^(fix(es|ed)?|repair(s|ed)?|corrects?|resolves?|herstelt?|los|bugfix)\b/i.test(s) || /\b(opgelost|hersteld|gerepareerd|verholpen)\b/i.test(s)) return 'fix';
+    return 'change';
+  }
+  // Makes a line safe and tidy: no addresses, no names that GitHub would notify, no HTML that GitHub would hide.
+  function tidy(s) {
+    s = s.replace(/\s+/g, ' ').replace(/<?[\w.+-]+@[\w-]+(\.[\w-]+)+>?/g, '').trim();
+    s = s.split(/(`[^`]*`)/).map((part, i) => (i % 2 ? part : part.replace(/(^|[\s(])(@[\w-]+(?:\/[\w.-]+)?)/g, '$1`$2`').replace(/<[^<>\s]+>/g, '`$&`'))).join('');
+    s = s.replace(/\s{2,}/g, ' ').trim();
+    return s && s[0].toUpperCase() + s.slice(1);
+  }
+  // Lines that were written for the notes: "Nieuws: ..." (Dutch) and "News: ..." (English) in the body of a commit.
+  function written(message) {
+    const found = { nl: [], en: [], no: false };
+    let last = null;
+    for (const line of message.split(/\r?\n/).slice(1)) {
+      const m = /^(?:[-*]\s+)?(nieuws|news):\s*(.*)$/i.exec(line);
+      if (m) {
+        last = null;
+        if (/^(geen|nee|none|no|-)\.?$/i.test(m[2].trim())) { found.no = true; continue; }
+        last = [m[2]];
+        found[m[1].toLowerCase() === 'news' ? 'en' : 'nl'].push(last);
+      } else if (last && /^\s+\S/.test(line)) last.push(line); // an indented line continues the previous one
+      else last = null;
+    }
+    for (const l of ['nl', 'en']) found[l] = found[l].map((x) => tidy(x.join(' '))).filter(Boolean);
+    return found;
+  }
+
+  // Why a commit does not belong in the notes, or what it says.
+  function judge(c) {
+    const subject = subjectOf(c.message), s = bare(subject);
+    if (/^merge (branch|remote-tracking|tag|commit)\b/i.test(s)) return { why: 'merge' };
+    if (/\[bot\]$/.test(c.author || '')) return { why: 'bot' };
+    if (/^(bump|update dependency)\b/i.test(s) || /\bdependabot\b/i.test(s)) return { why: 'build' };
+    if (/\breadme\b/i.test(s)) return { why: 'docs' };
+    if (/^(automatische|wekelijkse) (scan|update)\b/i.test(s)) return { why: 'bot' };
+    if (/^(\S+ ){0,3}v?\d+\.\d+(\.\d+)?$/i.test(s)) return { why: 'version' };
+    const plain = strip(s), m = /^(\w+)(?:\(([^)]+)\))?(!)?:\s+(.+)$/.exec(plain), type = m && TYPES[m[1].toLowerCase()];
+    const breaking = /^BREAKING[ -]CHANGE:/m.test(c.message) || !!(type && m[3]);
+    if (!type) return { kind: breaking ? 'breaking' : kindOf(plain), text: tidy(plain) };
+    const kind = breaking ? 'breaking' : KINDS.includes(type) ? type : null;
+    const text = tidy(m[2] ? `${m[2]}: ${m[4]}` : m[4]);
+    return kind ? { kind, text } : { why: type, text };
+  }
+
+  // One entry per commit: { sha, date, subject, use, why, lines: [{ kind, text, written }] }.
+  // Entries that are left out keep a suggested line, so that the page can still switch them on.
+  function analyse(commits, lang = 'nl') {
+    const bySha = new Map(commits.map((c) => [c.sha, c]));
+    const other = lang === 'nl' ? 'en' : 'nl';
+    // A merged pull request speaks for the commits of its branch.
+    const partOf = new Map(), main = new Set();
+    for (let c = commits[0]; c && !main.has(c.sha); c = bySha.get(c.parents?.[0])) main.add(c.sha);
+    for (const m of commits) {
+      if (!main.has(m.sha) || !(m.parents?.length > 1) || !prTitle(m)) continue;
+      const todo = m.parents.slice(1);
+      while (todo.length) {
+        const c = bySha.get(todo.pop());
+        if (!c || main.has(c.sha) || partOf.has(c.sha)) continue;
+        partOf.set(c.sha, m.sha);
+        todo.push(...(c.parents || []));
+      }
+    }
+    const entries = commits.map((c) => {
+      const title = prTitle(c), subject = title || subjectOf(c.message);
+      const j = judge(title ? { ...c, message: title } : c);
+      const own = written(c.message), kind = j.kind || kindOf(subject);
+      const texts = own[lang].length ? own[lang] : own[other];
+      const lines = texts.length ? texts.map((text) => ({ kind: kind === 'breaking' ? kind : kindOf(text) === 'change' ? kind : kindOf(text), text, written: true }))
+        : [{ kind, text: j.text || tidy(bare(subject)), written: false }];
+      let why = own.no ? 'no' : texts.length ? null : j.why || null;
+      if (!why && !texts.length && partOf.has(c.sha)) why = 'part';
+      return { sha: c.sha, date: c.date, subject, use: !why, why, lines };
+    });
+    // If a branch has its own written lines, those replace the title of the pull request.
+    for (const e of entries) {
+      if (e.use && !e.lines[0].written && entries.some((x) => partOf.get(x.sha) === e.sha && x.use && x.lines[0].written)) Object.assign(e, { use: false, why: 'part' });
+    }
+    // A change that was undone before the release is not news.
+    entries.forEach((e, i) => {
+      const m = /^revert "(.+)"$/i.exec(bare(e.subject));
+      if (!m || !e.use) return;
+      const undone = entries.slice(i + 1).find((x) => key(x.subject) === key(m[1]) && x.why !== 'reverted');
+      if (undone) { for (const x of [e, undone]) Object.assign(x, { use: false, why: 'reverted' }); return; }
+      if (!e.lines[0].written) e.lines = [{ kind: 'change', text: WORDS[lang].reverted + tidy(bare(m[1])), written: false }];
+    });
+    const seen = new Set();
+    for (const e of entries) {
+      if (!e.use) continue;
+      if (e.lines.every((l) => seen.has(key(l.text)))) Object.assign(e, { use: false, why: 'repeat' });
+      e.lines.forEach((l) => seen.add(key(l.text)));
+    }
+    return entries;
+  }
+  function prTitle(c) {
+    if (!/^merge pull request #\d+/i.test(c.message)) return null;
+    return c.message.split(/\r?\n/).slice(1).map((s) => s.trim()).find(Boolean) || null;
+  }
+
+  // Warnings first, then the lines somebody wrote for the notes, then the guesses. Many places show only the first few lines.
+  function sorted(entries) {
+    const lines = entries.filter((e) => e.use).flatMap((e) => e.lines).filter((l) => l.text.trim());
+    const rank = (l) => (l.kind === 'breaking' ? 0 : l.written ? 10 : 20) + KINDS.indexOf(l.kind);
+    return lines.sort((a, b) => rank(a) - rank(b));
+  }
+  function write(entries, { lang = 'nl', max = 8, first = false } = {}) {
+    const W = WORDS[lang], lines = sorted(entries);
+    if (first && !lines.some((l) => l.written)) return `${W.first}\n`; // a list of first commits tells a reader nothing
+    if (!lines.length) return `${W.none}\n`;
+    const rest = lines.length - max;
+    const out = lines.slice(0, max).map((l) => `- ${l.text}`);
+    if (rest > 0) out.push('', rest === 1 ? W.more1 : W.more.replace('{n}', rest));
+    return `${out.join('\n')}\n`;
+  }
+
+  // Rough: counts common little words. Only used for a warning.
+  function language(s) {
+    const words = s.toLowerCase().match(/\p{L}+/gu) || [];
+    const count = (list) => words.filter((w) => list.includes(w)).length;
+    const nl = count(['de', 'het', 'een', 'en', 'van', 'voor', 'met', 'op', 'niet', 'bij', 'uit', 'naar', 'te', 'zijn', 'wordt', 'ook', 'weer', 'zelf', 'geen', 'je', 'nieuwe', 'als']);
+    const en = count(['the', 'a', 'an', 'and', 'of', 'for', 'with', 'on', 'not', 'from', 'to', 'by', 'add', 'show', 'that', 'per', 'its', 'when', 'no', 'use', 'new', 'fix']);
+    return nl === en ? null : nl > en ? 'nl' : 'en';
+  }
+
+  const parts = (tag) => { const m = /^\D*(\d+)\.(\d+)(?:\.(\d+))?(-.+)?$/.exec(tag); return m && [+m[1], +m[2], +(m[3] || 0), m[4] ? 0 : 1]; };
+  function compare(a, b) { const [x, y] = [parts(a), parts(b)]; const i = x.findIndex((n, k) => n !== y[k]); return i < 0 ? 0 : x[i] - y[i]; }
+  // Version tags, newest first. Other tags are ignored, and so are tags such as v1 that move along.
+  const versions = (tags) => tags.filter(parts).sort((a, b) => compare(b, a));
+  // The version before this one. Betas count only if the new version is a beta too.
+  function previous(tags, version) {
+    const stable = version && parts(version)?.[3] !== 0;
+    return versions(tags).find((t) => (!version || !parts(version) || compare(t, version) < 0) && (!stable || parts(t)[3])) || null;
+  }
+  function next(tag, entries) {
+    const p = tag && parts(tag);
+    if (!p) return 'v1.0.0';
+    const kinds = sorted(entries).map((l) => l.kind), pre = tag.match(/^\D*/)[0];
+    if (kinds.includes('breaking')) return p[0] ? `${pre}${p[0] + 1}.0.0` : `${pre}0.${p[1] + 1}.0`;
+    return kinds.includes('new') ? `${pre}${p[0]}.${p[1] + 1}.0` : `${pre}${p[0]}.${p[1]}.${p[2] + (p[3] ? 1 : 0)}`;
+  }
+
+  const Notes = { KINDS, analyse, write, sorted, language, versions, previous, next };
+  globalThis.Notes = Notes;
+  if (typeof module !== 'undefined') module.exports = Notes;
+})();
+</script>
+<script>
+'use strict';
+// An invented repository, for the example button and the tests. Newest first, like git log.
+globalThis.Example = {
+  repo: 'voorbeeld/plantenlogboek', tags: ['v1.2.0', 'v1.1.0', 'v1.0.0'], releases: ['v1.2.0', 'v1.1.0', 'v1.0.0'], from: 'v1.2.0',
+  commits: [
+    ['c9', ['c8'], 'github-actions[bot]', '2026-03-14', 'Update README screenshots'],
+    ['c8', ['c7', 'b2'], 'Sam', '2026-03-14', 'Merge pull request #14 from voorbeeld/water\n\nWater reminder per plant'],
+    ['b2', ['b1'], 'Sam', '2026-03-13', 'Reminder text\n\nNieuws: Je krijgt per plant een herinnering om water te geven.\nNews: You get a reminder to water each plant.'],
+    ['b1', ['c7'], 'Sam', '2026-03-12', 'wip reminders'],
+    ['c7', ['c6'], 'Noor', '2026-03-11', 'fix(foto): foto\'s van een telefoon staan niet meer op hun kant (#13)'],
+    ['c6', ['c5'], 'Noor', '2026-03-10', 'feat(export): sla het logboek op als CSV-bestand (#12)'],
+    ['c5', ['c4'], 'Sam', '2026-03-09', 'Revert "Groter lettertype in de lijst"'],
+    ['c4', ['c3'], 'Sam', '2026-03-08', 'Groter lettertype in de lijst'],
+    ['c3', ['c2'], 'Noor', '2026-03-07', 'test: datums rond de zomertijd'],
+    ['c2', ['c1'], 'Noor', '2026-03-05', 'Zoeken vindt nu ook Latijnse namen'],
+    ['c1', ['c0'], 'dependabot[bot]', '2026-03-02', 'Bump actions/checkout from 6 to 7 (#11)'],
+  ].map(([sha, parents, author, date, message]) => ({ sha, parents, author, date: `${date}T12:00:00Z`, message })),
+};
+</script>
+<script>
+'use strict';
+// Both languages need the same keys; test.js checks that.
+globalThis.TEXT = {
+  nl: {
+    app: 'Versienotities', tagline: 'Van commits naar een leesbaar bericht bij een nieuwe versie.',
+    repo: 'Repository', repoHint: 'bijvoorbeeld svgbml/ov-tool', load: 'Haal commits op', example: 'Bekijk het voorbeeld',
+    startTitle: 'Wat is er nieuw in deze versie?', startText: 'Vul een openbare GitHub-repository in. Je krijgt een voorstel op basis van de commits sinds de vorige versie. Daarna pas je het aan en neem je het over in GitHub.',
+    since: 'Sinds', upTo: 'Tot en met', beginning: 'het begin', unreleased: 'nu, nog niet uitgebracht', notesLang: 'Taal van de notities',
+    commits: 'Commits', left: 'Weggelaten', leftNote: 'Vink aan om toch mee te nemen.', notes: 'Notities', newVersion: 'Nieuwe versie',
+    count: '{used} van {all} commits gebruikt', none: 'Er zijn geen commits tussen deze twee versies.',
+    copy: 'Kopieer', copied: 'Gekopieerd.', copyFail: 'Kopiëren lukte niet. Selecteer de tekst en kopieer die zelf.',
+    openNew: 'Zet klaar op GitHub', openEdit: 'Kopieer en open de release', openNewNote: 'Opent het formulier voor een nieuwe release. Er wordt niets uitgebracht tot je daar zelf op publiceren klikt. Start in een repository met een eigen Release-workflow liever die workflow.',
+    openEditNote: 'Een bestaande release kan GitHub niet vooraf invullen. Plak de notities daar zelf.',
+    include: 'Neem mee: {s}', line: 'Tekst voor: {s}', kind: 'Soort', kind_breaking: 'Let op', kind_new: 'Nieuw', kind_change: 'Veranderd', kind_fix: 'Opgelost',
+    written: 'geschreven in de commit',
+    why_merge: 'samenvoeging', why_bot: 'automatisch', why_build: 'bouwen, tests of dependencies', why_docs: 'documentatie', why_version: 'alleen een versienummer', why_no: 'gemarkeerd met Nieuws: geen', why_part: 'hoort bij een pull request', why_reverted: 'weer teruggedraaid', why_repeat: 'staat er al',
+    foreign: '{n} regels lijken in een andere taal te staan. Vertaal ze hiernaast.', foreign1: '1 regel lijkt in een andere taal te staan. Vertaal die hiernaast.',
+    busy: 'Commits ophalen.', loaded: '{repo} is geladen.', badRepo: 'Vul de naam in als eigenaar/repository.', notFound: '{repo} is niet gevonden. Het programma ziet alleen openbare repositories.',
+    limit: 'GitHub staat 60 verzoeken per uur toe zonder account en die zijn op. Probeer het na {time} opnieuw.', fail: 'Ophalen lukte niet. Controleer je internetverbinding.', capped: 'Alleen de nieuwste {n} commits zijn geladen.', diverged: 'De oude versie zit niet in de geschiedenis van de nieuwe. De lijst kan daarom te lang zijn.',
+    limits: ['Het programma vat niets samen en vertaalt niets. Het kiest, ordent en poetst de eerste regel van elke commit op.', 'Zet zelf een regel "Nieuws: ..." of "News: ..." in de tekst van een commit om te bepalen wat er in de notities komt. "Nieuws: geen" laat de commit weg.', 'Of een commit nieuw, veranderd of opgelost is, wordt geraden uit het eerste woord. Controleer dat.', 'Voor privérepositories gebruik je de opdracht of de GitHub Action uit de README.'],
+  },
+  en: {
+    app: 'Release Notes Writer', tagline: 'From commits to a readable message for a new version.',
+    repo: 'Repository', repoHint: 'for example svgbml/ov-tool', load: 'Get commits', example: 'See the example',
+    startTitle: 'What is new in this version?', startText: 'Enter a public GitHub repository. You get a proposal based on the commits since the previous version. Then you edit it and take it to GitHub.',
+    since: 'Since', upTo: 'Up to', beginning: 'the beginning', unreleased: 'now, not released yet', notesLang: 'Language of the notes',
+    commits: 'Commits', left: 'Left out', leftNote: 'Tick one to include it anyway.', notes: 'Notes', newVersion: 'New version',
+    count: '{used} of {all} commits used', none: 'There are no commits between these two versions.',
+    copy: 'Copy', copied: 'Copied.', copyFail: 'Copying failed. Select the text and copy it yourself.',
+    openNew: 'Prepare on GitHub', openEdit: 'Copy and open the release', openNewNote: 'Opens the form for a new release. Nothing is released until you click publish there. In a repository with its own Release workflow, start that workflow instead.',
+    openEditNote: 'GitHub cannot fill in an existing release in advance. Paste the notes there yourself.',
+    include: 'Include: {s}', line: 'Text for: {s}', kind: 'Kind', kind_breaking: 'Take care', kind_new: 'New', kind_change: 'Changed', kind_fix: 'Fixed',
+    written: 'written in the commit',
+    why_merge: 'merge', why_bot: 'automatic', why_build: 'build, tests or dependencies', why_docs: 'documentation', why_version: 'only a version number', why_no: 'marked with News: none', why_part: 'belongs to a pull request', why_reverted: 'undone again', why_repeat: 'already listed',
+    foreign: '{n} lines seem to be in another language. Translate them in the list.', foreign1: '1 line seems to be in another language. Translate it in the list.',
+    busy: 'Getting commits.', loaded: '{repo} is loaded.', badRepo: 'Enter the name as owner/repository.', notFound: '{repo} was not found. The program only sees public repositories.',
+    limit: 'GitHub allows 60 requests an hour without an account and they are used up. Try again after {time}.', fail: 'Getting the commits failed. Check your internet connection.', capped: 'Only the newest {n} commits are loaded.', diverged: 'The old version is not in the history of the new one. The list may therefore be too long.',
+    limits: ['The program does not summarise or translate. It selects, orders and tidies the first line of each commit.', 'Put a line "Nieuws: ..." (Dutch) or "News: ..." (English) in the text of a commit to decide what the notes say. "News: none" leaves the commit out.', 'Whether a commit is new, changed or fixed is guessed from its first word. Check it.', 'For private repositories, use the command or the GitHub Action from the README.'],
+  },
+};
+</script>
+<script>
+'use strict';
+// The screen. The choices about commits are made in notes.js; everything here can be corrected by hand.
+const CAP = 500; // most commits to load, 100 per request; GitHub allows 60 requests an hour
+let repo = null;      // { name, tags, releases, demo }
+let from = '', to = ''; // tags; '' is the beginning, and now
+let commits = [], entries = [], message = null, notice = null;
+let notesLang = recall('notesLang', lang);
+
+const api = async (path) => {
+  const r = await fetch(`https://api.github.com/repos/${path}`, { credentials: 'omit', referrerPolicy: 'no-referrer', headers: { Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(20000) });
+  if (r.ok) return r.json();
+  if ((r.status === 403 || r.status === 429) && r.headers.get('x-ratelimit-remaining') === '0') throw { say: ['limit', { time: new Date(r.headers.get('x-ratelimit-reset') * 1000).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) }] };
+  throw { status: r.status };
+};
+const clean = (c) => ({ sha: c.sha, parents: c.parents.map((p) => p.sha), author: c.author?.login || c.commit.author.name, date: c.commit.author.date, message: c.commit.message });
+
+async function loadCommits() {
+  if (repo.demo) { commits = to || from !== Example.from ? [] : Example.commits; notice = null; return; }
+  const head = encodeURIComponent(to || 'HEAD'), found = [];
+  let total = Infinity, status = null;
+  for (let page = 1; found.length < Math.min(total, CAP); page++) {
+    if (from) {
+      // The list of a comparison starts with the oldest, so begin at the last page to get the newest.
+      const first = page === 1 ? await api(`${repo.name}/compare/${encodeURIComponent(from)}...${head}?per_page=1`) : null;
+      if (first) { total = first.total_commits; status = first.status; if (!total) break; }
+      const last = Math.ceil(total / 100);
+      if (last - page + 1 < 1) break;
+      const part = await api(`${repo.name}/compare/${encodeURIComponent(from)}...${head}?per_page=100&page=${last - page + 1}`);
+      found.push(...part.commits.reverse());
+    } else {
+      const part = await api(`${repo.name}/commits?sha=${head}&per_page=100&page=${page}`);
+      found.push(...part);
+      if (part.length < 100) total = found.length;
+    }
+  }
+  commits = found.map(clean);
+  // notes.js follows the main line from the first commit, so the tip has to be in front.
+  const parents = new Set(commits.flatMap((c) => c.parents)), tip = commits.findIndex((c) => !parents.has(c.sha));
+  if (tip > 0) commits.unshift(...commits.splice(tip, 1));
+  notice = total > found.length ? ['capped', { n: found.length }] : status === 'diverged' ? ['diverged'] : null;
+}
+let turn = 0;
+async function busy(work) { // shows what went wrong; a slow answer to an older question is ignored
+  const mine = ++turn;
+  message = ['busy'];
+  $('load').disabled = true;
+  render();
+  try { await work(() => mine === turn); if (mine === turn) message = ['loaded', { repo: repo.name }]; } catch (e) {
+    if (mine !== turn) return;
+    message = e.say || (e.status === 404 ? ['notFound', { repo: e.repo || repo?.name }] : ['fail']);
+  }
+  $('load').disabled = false;
+  render();
+}
+function analyse(keep) {
+  const edited = new Map(keep ? entries.filter((e) => e.edited).map((e) => [e.sha, e]) : []);
+  entries = Notes.analyse(commits, notesLang).map((e) => edited.get(e.sha) || e);
+}
+function range() { return busy(async (current) => { const before = [from, to]; await loadCommits(); if (!current()) return; [from, to] = before; analyse(); $('version').value = Notes.next(from, entries); }); }
+function openRepo(name) {
+  return busy(async (current) => {
+    let tags, releases;
+    try { [tags, releases] = await Promise.all([api(`${name}/tags?per_page=100`), api(`${name}/releases?per_page=100`)]); } catch (e) { throw e.status ? { ...e, repo: name } : e; }
+    if (!current()) return;
+    repo = { name, tags: Notes.versions(tags.map((x) => x.name)), releases: releases.map((r) => r.tag_name) };
+    remember('repo', name);
+    [from, to, commits, entries] = [repo.tags[0] || '', '', [], []];
+    await loadCommits();
+    // Nothing since the newest version: show that version itself.
+    if (current() && !commits.length && from) { [from, to] = [Notes.previous(repo.tags, from) || '', from]; await loadCommits(); }
+    if (!current()) return;
+    analyse();
+    $('version').value = Notes.next(from, entries);
+  });
+}
+
+const text = () => Notes.write(entries, { lang: notesLang, first: !from });
+const kindSelect = (l, e) => { const s = el('select', { ariaLabel: t('kind') }, ...Notes.KINDS.map((k) => el('option', { value: k, selected: k === l.kind }, t('kind_' + k)))); s.className = l.kind; s.onchange = () => { l.kind = s.value; s.className = s.value; e.edited = true; renderNotes(); }; return s; };
+function row(e) {
+  const box = el('input', { type: 'checkbox', checked: e.use, ariaLabel: t('include', { s: e.subject }) });
+  box.dataset.sha = e.sha;
+  box.onchange = () => { e.use = box.checked; e.edited = true; renderList(); renderNotes(); document.querySelector(`[data-sha="${e.sha}"]`)?.focus(); };
+  const lines = e.use ? e.lines.map((l) => {
+    const area = el('textarea', { value: l.text, rows: 1, ariaLabel: t('line', { s: e.subject }) });
+    area.oninput = () => { l.text = area.value.replace(/\s*\n\s*/g, ' '); e.edited = true; renderNotes(); };
+    return el('div', { className: 'line' }, kindSelect(l, e), area);
+  }) : [];
+  const about = [new Date(e.date).toLocaleDateString(lang, { day: 'numeric', month: 'short' }), e.why && !e.use ? t('why_' + e.why) : e.use && e.lines[0].written ? t('written') : ''].filter(Boolean).join(' · ');
+  return el('li', { className: e.use ? 'in' : 'out' }, box, el('div', {}, el('p', { className: 'subject' }, e.subject), el('p', { className: 'about' }, about), ...lines));
+}
+function renderList() {
+  const used = entries.filter((e) => e.use), left = entries.filter((e) => !e.use);
+  $('used').replaceChildren(...used.map(row));
+  $('leftOut').replaceChildren(...left.map(row));
+  $('leftBox').hidden = !left.length;
+  $('leftCount').textContent = `${t('left')} (${left.length})`;
+  $('count').textContent = entries.length ? t('count', { used: used.length, all: entries.length }) : message?.[0] === 'busy' ? '' : t('none');
+}
+function renderNotes() {
+  $('out').textContent = text();
+  const n = from ? Notes.sorted(entries).filter((l) => (Notes.language(l.text) || notesLang) !== notesLang).length : 0;
+  $('foreign').textContent = n === 1 ? t('foreign1') : n ? t('foreign', { n }) : '';
+  const edit = repo.releases.includes(to);
+  $('open').textContent = t(edit ? 'openEdit' : 'openNew');
+  $('openNote').textContent = t(edit ? 'openEditNote' : 'openNewNote');
+  $('open').disabled = !!repo.demo;
+  $('versionBox').hidden = !!to;
+}
+function render() {
+  $('start').hidden = !!repo;
+  $('work').hidden = !repo;
+  $('clear').disabled = !repo;
+  $('repo').placeholder = t('repoHint');
+  $('status').textContent = message ? t(...message) : '';
+  $('notice').textContent = notice ? t(...notice) : '';
+  if (!repo) return;
+  const option = (value, label, now) => el('option', { value, selected: value === now }, label);
+  $('since').replaceChildren(...repo.tags.filter((x) => x !== to).map((x) => option(x, x, from)), option('', t('beginning'), from));
+  $('upTo').replaceChildren(option('', t('unreleased'), to), ...repo.tags.map((x) => option(x, x, to)));
+  $('notesLang').value = notesLang;
+  renderList();
+  renderNotes();
+}
+
+async function copy() {
+  try { await navigator.clipboard.writeText(text()); message = ['copied']; } catch { message = ['copyFail']; }
+  $('status').textContent = t(...message);
+}
+$('ask').onsubmit = (e) => {
+  e.preventDefault();
+  const m = /^(?:https:\/\/github\.com\/)?([\w.-]+)(?:\/([\w.-]+?))?(?:\.git)?\/?$/.exec($('repo').value.trim());
+  if (!m) { message = ['badRepo']; return render(); }
+  openRepo(m[2] ? `${m[1]}/${m[2]}` : `svgbml/${m[1]}`);
+};
+$('example').onclick = () => {
+  turn++;
+  repo = { name: Example.repo, tags: Example.tags, releases: Example.releases, demo: true };
+  [from, to, commits, notice] = [Example.from, '', Example.commits, null];
+  message = ['loaded', { repo: repo.name }];
+  analyse();
+  $('version').value = Notes.next(from, entries);
+  render();
+};
+$('since').onchange = () => { from = $('since').value; range(); };
+$('upTo').onchange = () => { to = $('upTo').value; from = Notes.previous(repo.tags, to) || ''; if (!to) from = repo.tags[0] || ''; range(); };
+$('notesLang').onchange = () => { notesLang = $('notesLang').value; remember('notesLang', notesLang); analyse(true); render(); };
+$('copy').onclick = copy;
+$('open').onclick = async () => {
+  const base = `https://github.com/${repo.name}/releases/`;
+  if (repo.releases.includes(to)) { await copy(); open(`${base}edit/${encodeURIComponent(to)}`, '_blank', 'noopener'); return; }
+  const tag = to || $('version').value.trim();
+  open(`${base}new?${new URLSearchParams({ tag, title: tag, body: text() })}`, '_blank', 'noopener');
+};
+$('repo').value = recall('repo', '');
+start();
+</script>
+</body>
+</html>
