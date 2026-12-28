@@ -2,7 +2,7 @@
 // Everything that differs per tool and is needed in more than one place.
 const TOOL = {
   id: 'release-notes-writer',          // name of the repository; also the prefix for everything stored in the browser
-  version: '1.0.0',      // the release gets the same number, with a v in front
+  version: '1.1.0',      // the release gets the same number, with a v in front
   file: 'Release-Notes-Writer.html',      // the finished program in dist/
   connect: ["https://api.github.com/"],  // addresses the tool gets data from; if empty, the browser blocks all internet once a file is open
 };
